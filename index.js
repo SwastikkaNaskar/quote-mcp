@@ -25,6 +25,7 @@ const itemSchema = z.object({
   description: z.string().optional().default(""),
   price: z.number().positive(),
   optional: z.boolean().default(false),
+  currency: z.enum(["USD", "EUR", "INR"]).default("USD"),
 });
 
 const totalOf = (items) =>
@@ -43,14 +44,15 @@ function buildServer() {
       items: z.array(itemSchema).min(1),
     },
     async ({ client_name, project_title, summary, items }) => {
-      const rows = items.map((i) => ({
+           const rows = items.map((i) => ({
         name: i.name,
         description: i.description,
         price: i.price,
         optional: i.optional,
         selected: !i.optional,
+        currency: i.currency,
       }));
-
+      
       const { data, error } = await supabase
         .from("proposals")
         .insert({
